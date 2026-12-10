@@ -239,6 +239,7 @@ services:
       Email__Port: 1025
       Email__From: noreply@debts.com
       CreditScore__BaseUrl: "http://credit-score-api:8080"
+      CreditScore__GrpcUrl: "http://credit-score-api:5018"
       OpenTelemetry__Endpoint: "http://jaeger:4317"
     depends_on:
       mysql:
@@ -255,6 +256,18 @@ services:
         condition: service_started
       credit-score-api:
         condition: service_started
+    networks:
+      - debts-network
+
+  debts-web:
+    build:
+      context: ./Debts.Web
+    container_name: debts-web
+    ports:
+      - "4200:80"
+    depends_on:
+      - api-gateway
+      - notification-service
     networks:
       - debts-network
 
