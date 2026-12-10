@@ -6,7 +6,8 @@ public record CreditScoreResult(
     string Rating,
     int SettledDebts,
     int ActiveDebts,
-    DateTime UpdatedAt
+    DateTime UpdatedAt,
+    bool HasHistory = true
 );
 
 public interface ICreditScoreService

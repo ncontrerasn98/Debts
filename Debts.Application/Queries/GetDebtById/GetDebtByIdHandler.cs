@@ -6,6 +6,8 @@ using Debts.Domain.Exceptions;
 using MediatR;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
+using Debts.Application.Abstractions.Auth;
+using Debts.Application.Auth;
 
 namespace Debts.Application.Queries.GetDebtById;
 
@@ -14,13 +16,14 @@ public class GetDebtByIdHandler : IRequestHandler<GetDebtByIdQuery, DebtDto>
     private readonly IDebtRepository _repository;
     private readonly IDistributedCache _cache;
     private readonly ILogger<GetDebtByIdHandler> _logger;
-    
+    private readonly ICurrentUserService _currentUserService;
 
-    public GetDebtByIdHandler(IDebtRepository repository, IDistributedCache cache, ILogger<GetDebtByIdHandler> logger)
+    public GetDebtByIdHandler(IDebtRepository repository, IDistributedCache cache, ILogger<GetDebtByIdHandler> logger, ICurrentUserService currentUserService)
     {
         _repository = repository;
         _cache = cache;
         _logger = logger;
+        _currentUserService = currentUserService;
     }
 
     public async Task<DebtDto> Handle(GetDebtByIdQuery query, CancellationToken cancellationToken)
@@ -34,7 +37,9 @@ public class GetDebtByIdHandler : IRequestHandler<GetDebtByIdQuery, DebtDto>
                 "Debt {DebtId} retrieved from cache",
                 query.Id);
 
-            return JsonSerializer.Deserialize<DebtDto>(cachedDebt);
+            var cachedDto = JsonSerializer.Deserialize<DebtDto>(cachedDebt)!;
+            DebtAccess.EnsureCanAccess(_currentUserService, cachedDto.UserId);
+            return cachedDto;
         }
         
         var debt = await _repository.GetByIdAsync(query.Id);
@@ -44,13 +49,9 @@ public class GetDebtByIdHandler : IRequestHandler<GetDebtByIdQuery, DebtDto>
             throw new NotFoundException("Debt not found");
         }
         
-        var debtDto = new DebtDto
-        {
-            Id = debt.Id,
-            Amount = debt.OriginalAmount,
-            UserId = debt.UserId,
-            IsSettled = debt.IsSettled
-        };
+        DebtAccess.EnsureCanAccess(_currentUserService, debt.UserId);
+
+        var debtDto = DebtDto.FromEntity(debt);
         
         var serializedDebt = JsonSerializer.Serialize(debtDto);
 

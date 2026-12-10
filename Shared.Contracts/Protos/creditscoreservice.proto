@@ -19,4 +19,5 @@ message GetScoreResponse {
   int32 settled_debts = 4;
   int32 active_debts = 5;
   string updated_at = 6;
+  bool has_history = 7;
 }

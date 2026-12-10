@@ -36,7 +36,8 @@ public class CreditScoreGrpcService : CreditScoreService.CreditScoreServiceBase
                 Rating = "Sin historial",
                 SettledDebts = 0,
                 ActiveDebts = 0,
-                UpdatedAt = DateTime.UtcNow.ToString("O")
+                UpdatedAt = DateTime.UtcNow.ToString("O"),
+                HasHistory = false
             };
         }
 
@@ -54,7 +55,8 @@ public class CreditScoreGrpcService : CreditScoreService.CreditScoreServiceBase
             Rating = rating,
             SettledDebts = history.SettledDebts,
             ActiveDebts = history.ActiveDebts,
-            UpdatedAt = history.UpdatedAt.ToString("O")
+            UpdatedAt = history.UpdatedAt.ToString("O"),
+            HasHistory = true
         };
     }
 }

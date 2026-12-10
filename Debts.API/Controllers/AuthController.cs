@@ -52,6 +52,20 @@ public class AuthController : ControllerBase
         return Ok(result);
     }
     
+    [HttpGet("me")]
+    [Authorize]
+    public IActionResult Me(
+        [FromServices] Debts.Application.Abstractions.Auth.ICurrentUserService currentUser)
+    {
+        return Ok(new
+        {
+            UserId = currentUser.UserId,
+            Name = currentUser.Name,
+            Roles = currentUser.Roles
+        });
+    }
+
+    
     [HttpPost("logout")]
     [Authorize]
     public async Task<IActionResult> Logout()

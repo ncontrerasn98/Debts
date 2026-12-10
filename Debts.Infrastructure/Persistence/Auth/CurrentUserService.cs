@@ -28,4 +28,16 @@ public class CurrentUserService : ICurrentUserService
         => _httpContextAccessor.HttpContext?.User
             .Claims
             .FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Name)?.Value;
+    
+    
+    public IReadOnlyCollection<string> Roles
+        => _httpContextAccessor.HttpContext?.User
+               .Claims
+               .Where(c => c.Type == ClaimTypes.Role)
+               .Select(c => c.Value)
+               .ToList()
+           ?? new List<string>();
+
+    public bool IsInRole(string role)
+        => _httpContextAccessor.HttpContext?.User.IsInRole(role) ?? false;
 }

@@ -3,6 +3,7 @@ using System.Text.Json;
 using Debts.Application.Abstractions.Audit;
 using Debts.Application.Abstractions.Auth;
 using Debts.Application.Abstractions.Persistence;
+using Debts.Application.Auth;
 using Debts.Application.Commands.SettleDebt;
 using Debts.Application.Messaging.Commands;
 using Debts.Domain.Entities;
@@ -47,6 +48,8 @@ public class SettleDebtHandler  : IRequestHandler<SettleDebtCommand, Unit>
         {
             throw new NotFoundException("Debt not found");
         }
+        
+        DebtAccess.EnsureCanAccess(_currentUserService, debt.UserId);
 
         debt.MarkAsSettled();
         

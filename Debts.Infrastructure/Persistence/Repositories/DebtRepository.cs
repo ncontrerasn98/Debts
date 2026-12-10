@@ -40,5 +40,14 @@ public class DebtRepository : IDebtRepository
     
     public void Remove(Debt debt)
         => _context.Debts.Remove(debt);
+    
+    public async Task<List<Debt>> GetByUserIdAsync(Guid userId)
+    {
+        return await _context.Debts
+            .AsNoTracking()
+            .Where(x => x.UserId == userId)
+            .OrderByDescending(x => x.CreatedAt)
+            .ToListAsync();
+    }
 
 }

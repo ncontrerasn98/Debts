@@ -16,6 +16,7 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace Debts.API.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("debts")]
 [EnableRateLimiting("token-bucket-debts")] 
 public class DebtsController : ControllerBase
@@ -32,19 +33,27 @@ public class DebtsController : ControllerBase
     }
 
     [HttpPost]
-    [AllowAnonymous]
     [Idempotent]
     public async Task<IActionResult> Create(CreateDebtRequest request)
     {
+        var currentUserId = _currentUserService.UserId!.Value;
+
+        // Sin UserId, la deuda es del usuario logueado. Solo Admin/DebtAdmin
+        // pueden registrar deudas a nombre de otro usuario.
+        var ownerId = request.UserId == Guid.Empty ? currentUserId : request.UserId;
+
+        if (ownerId != currentUserId && !_currentUserService.CanManageAllDebts)
+            return Forbid();
+
         var correlationId = Guid.NewGuid();
 
         var response = await _requestClient.GetResponse<CreateDebtResponse>(
             new CreateDebtRequested
             {
                 CorrelationId = correlationId,
-                UserId = request.UserId,
+                UserId = ownerId,
                 Amount = request.Amount,
-                RequestedBy = _currentUserService.UserId ?? Guid.Empty
+                RequestedBy = currentUserId
             });
 
         if (!response.Message.Success)

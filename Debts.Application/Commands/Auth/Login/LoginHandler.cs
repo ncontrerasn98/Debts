@@ -30,12 +30,7 @@ public class LoginHandler: IRequestHandler<LoginCommand, AuthResponse>
     {
         var user = await _userRepository.GetByNameAsync(command.Name);
 
-        if (user is null)
-        {
-            throw new NotFoundException("User not found");
-        }
-        
-        if (!_passwordHasher.Verify(command.Password, user.PasswordHash))
+        if (user is null || !_passwordHasher.Verify(command.Password, user.PasswordHash))
             throw new UnauthorizedException("Invalid credentials");
         
         var roles = user.UserRoles.Select(ur => ur.Role.Name);

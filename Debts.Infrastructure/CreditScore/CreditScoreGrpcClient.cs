@@ -37,7 +37,8 @@ public class CreditScoreGrpcClient : ICreditScoreService
                 Rating: response.Rating,
                 SettledDebts: response.SettledDebts,
                 ActiveDebts: response.ActiveDebts,
-                UpdatedAt: DateTime.Parse(response.UpdatedAt));
+                UpdatedAt: DateTime.Parse(response.UpdatedAt),
+                HasHistory: response.HasHistory);
         }
         catch (RpcException ex) when (ex.StatusCode == StatusCode.Unavailable)
         {

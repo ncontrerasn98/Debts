@@ -1,6 +1,15 @@
 {
   "Routes": [
     {
+      "UpstreamPathTemplate": "/debts",
+      "UpstreamHttpMethod": [ "GET", "POST" ],
+      "DownstreamPathTemplate": "/debts",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "localhost", "Port": 5235 }
+      ]
+    },
+    {
       "UpstreamPathTemplate": "/debts/{everything}",
       "UpstreamHttpMethod": [ "GET", "POST", "PATCH", "PUT", "DELETE" ],
       "DownstreamPathTemplate": "/debts/{everything}",

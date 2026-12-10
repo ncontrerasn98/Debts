@@ -63,7 +63,9 @@ public class CreateDebtActivity : IStateMachineActivity<DebtCreationSagaState, C
                 var creditScore = await _creditScoreService.GetScoreAsync(
                     context.Saga.UserId);
 
-                if (creditScore is not null && creditScore.Score < 700)
+                // Sin historial no hay score que evaluar: se permite la primera deuda.
+                // El mínimo de 700 aplica solo a usuarios con historial.
+                if (creditScore is not null && creditScore.HasHistory && creditScore.Score < 700)
                 {
                     await context.Publish(new DebtCreationFailed
                     {

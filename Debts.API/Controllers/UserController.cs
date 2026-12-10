@@ -60,22 +60,21 @@ public class UsersController : ControllerBase
         return NoContent();
     }
     
-    [HttpGet("{userId}/credit-score")]
+    [HttpGet("me/credit-score")]
+    [Authorize]
+    public async Task<IActionResult> GetMyCreditScore(
+        [FromServices] Debts.Application.Abstractions.Auth.ICurrentUserService currentUser)
+    {
+        var result = await _mediator.Send(new GetUserCreditScoreQuery { UserId = currentUser.UserId!.Value });
+        return Ok(result);
+    }
+
+    [HttpGet("{userId:guid}/credit-score")]
     [Authorize(Roles = "Admin,UserAdmin")]
     public async Task<IActionResult> GetCreditScore(Guid userId)
     {
         var result = await _mediator.Send(new GetUserCreditScoreQuery { UserId = userId });
         return Ok(result);
     }
-    
-    // [HttpGet]
-    // public async Task<IActionResult> Get()
-    // {
-    //     var query = new GetDebtsQuery();
-    //
-    //     var result = await _getDebtsHandler.Handle(query);
-    //
-    //     return Ok(result);
-    // }
     
 }
